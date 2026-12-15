@@ -35,7 +35,7 @@ function teamsLine(m) {
 // ---------- Cartes ----------
 function upcomingCard(m, isNext) {
   const card = el("div", "card" + (isNext ? " next" : ""));
-  if (isNext) card.append(el("div", "label", "Prochain match"));
+  if (isNext) card.append(el("div", "label", "À L'AFFICHE"));
   card.append(whenLine(m), teamsLine(m));
   if (m.venue) card.append(el("div", "venue", m.venue));
   return card;

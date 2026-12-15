@@ -1,27 +1,22 @@
-/* ---------- Couleurs ---------- */
+/* ---------- Couleurs (thème sombre) ---------- */
 :root {
-  --bg: #f6f7f9;
-  --card: #fff;
-  --text: #1c2430;
-  --muted: #667085;
-  --accent: #FDD406;
-  --win: #1a7f4b;
-  --loss: #c0392b;
-  --line: #e3e6eb;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14181f;
-    --card: #1d232c;
-    --card-next : #fffcc293;
-    --text: #e8ecf2;
-    --muted: #98a2b3;
-    --accent: #FDD406;
-    --win: #4cc38a;
-    --loss: #ff7b6b;
-    --line: #2b3340;
-  }
+  --bg: #0b0c10;
+  --card: #14161d;
+  --cell-past: #0e1015;     /* jours passés : plus sombres */
+  --cell-future: #171922;   /* jours à venir : un cran plus clairs */
+  --line: #252833;
+  --text: #e9ebf2;
+  --muted: #8a91ab;
+  --dow: #6f7db3;           /* lettres L M M J V S D */
+  --accent: #FDD406;        /* jaune du club */
+  --accent-ink: #1a1500;    /* texte posé SUR le jaune */
+  --chip: var(--accent);    /* couleur des pastilles : pour du bleu, mets #1230ff */
+  --chip-ink: var(--accent-ink); /* ... et #ffffff ici */
+  --today: #a9a4ff;
+  --win: #3ddc84;
+  --loss: #ff6b6b;
+  --font-title: "Anton", Impact, "Arial Narrow", sans-serif;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -29,68 +24,193 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Barlow Semi Condensed", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.05rem;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-main {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
+main { max-width: 980px; margin: 0 auto; padding: 28px 16px 56px; }
+
+h1, h2 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  /* léger décalage rouge / bleu sur les titres, comme sur la maquette */
+  text-shadow: -1px 0 rgba(255, 45, 85, .65), 1px 0 rgba(45, 120, 255, .65);
 }
 
-h1 { font-size: 1.5rem; margin: 0 0 4px; }
-h2 { font-size: 1.05rem; margin: 28px 0 10px; }
+h1 { font-size: 2rem; margin: 0 0 4px; }
+h2 { font-size: 1.3rem; margin: 28px 0 10px; }
 
-.sub { color: var(--muted); margin: 0 0 24px; font-size: .9rem; }
+.sub { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
 
-/* ---------- Cartes de match ---------- */
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--today); outline-offset: 2px; }
+
+/* ---------- Onglets et boutons ---------- */
+.tabs { display: flex; gap: 6px; margin: 0 0 18px; }
+
+.tab, .nav {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.nav { min-width: 38px; }
+.nav:hover { border-color: var(--today); }
+
+/* ---------- Cartes de match (détail du jour et liste) ---------- */
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 12px 14px;
   margin-bottom: 8px;
 }
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
-.when { color: var(--muted); font-size: .85rem; }
-.venue { color: var(--muted); font-size: .85rem; }
-
+.when, .venue { color: var(--muted); font-size: .9rem; }
 .teams { font-weight: 600; margin: 2px 0; }
 .teams .us { color: var(--accent); }
 
-/* ---------- Prochain match ---------- */
-.next { border: 2px solid var(--accent); padding: 16px; background: var(--card-next);}
+.next { border: 2px solid var(--accent); padding: 16px; }
+.next .label { color: var(--accent); font-weight: 600; font-size: .85rem; letter-spacing: .04em; }
 
-.next .label {
-  color: var(--accent);
-  font-weight: 600;
-  font-size: .8rem;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-
-/* ---------- Résultats ---------- */
 .score { font-weight: 700; white-space: nowrap; text-align: right; }
-
-.score small {
-  display: block;
-  font-weight: 400;
-  color: var(--muted);
-  font-size: .75rem;
-}
-
+.score small { display: block; font-weight: 500; color: var(--muted); font-size: .8rem; }
 .win { color: var(--win); }
 .loss { color: var(--loss); }
+
+/* ---------- Calendrier : en-tête ---------- */
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cal-title { flex: 1; margin: 0; font-size: 1.8rem; }
+
+/* ---------- Calendrier : grille ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.dow { color: var(--dow); font-weight: 600; text-align: center; padding: 4px 0; }
+
+.day {
+  min-width: 0;
+  min-height: 84px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--cell-future);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day.blank { border: 0; background: none; }
+.day.past { background: var(--cell-past); }
+.day.today { box-shadow: inset 0 0 0 2px var(--today); }
+.day.has { cursor: pointer; }
+.day.has:hover { border-color: var(--accent); }
+.day.selected { box-shadow: inset 0 0 0 2px var(--accent); }
+
+.num { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.day.has .num, .day.today .num { color: var(--text); }
+
+/* ---------- Calendrier : pastilles de match ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+
+.chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--chip);
+  color: var(--chip-ink);
+  font-family: var(--font-title);
+  font-size: .78rem;
+  letter-spacing: .03em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/* match joué : liseré de couleur sous la pastille */
+.chip.win { box-shadow: inset 0 -3px 0 #1a9c55; }
+.chip.loss { box-shadow: inset 0 -3px 0 #d63a3a; }
+
+.detail h2 { margin-top: 26px; }
+
+/* ---------- Vue semaine ---------- */
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+
+.wday {
+  min-width: 0;
+  min-height: 220px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--cell-future);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wday.past { background: var(--cell-past); }
+.wday.today { box-shadow: inset 0 0 0 2px var(--today); }
+
+.wday-head { display: flex; align-items: baseline; gap: 6px; color: var(--dow); font-weight: 600; }
+.wday-head .num { color: var(--text); font-size: 1.15rem; }
+.wday-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.wday-none { color: var(--muted); font-size: .8rem; }
+
+.wm {
+  min-width: 0;
+  padding: 6px 7px;
+  border-left: 3px solid var(--chip);
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: .85rem;
+  line-height: 1.3;
+}
+.wm.won { border-left-color: #1a9c55; }
+.wm.lost { border-left-color: #d63a3a; }
+.wm-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.wm-time { font-weight: 600; }
+.wm-opp { text-transform: capitalize; overflow-wrap: anywhere; }
+.wm-score { font-weight: 700; font-size: 1.05rem; }
+.wm-tag, .wm-venue { color: var(--muted); font-size: .78rem; text-transform: capitalize; }
+
+@media (max-width: 640px) {
+  .wk { grid-template-columns: 1fr; }
+  .wday { min-height: 0; flex-direction: row; gap: 10px; padding: 8px; }
+  .wday-head { flex-direction: column; align-items: center; gap: 0; min-width: 40px; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  h1 { font-size: 1.6rem; }
+  .cal-title { font-size: 1.4rem; }
+  .grid { gap: 3px; }
+  .day { min-height: 56px; padding: 3px 4px; }
+  .num { font-size: .75rem; }
+  .chip { font-size: .62rem; padding: 0 3px; }
+  .row { flex-direction: column; align-items: flex-start; }
+  .score { text-align: left; }
+}
 
 /* ---------- Messages ---------- */
 .empty { color: var(--muted); }
