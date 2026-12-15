@@ -1,0 +1,96 @@
+/* ---------- Couleurs ---------- */
+:root {
+  --bg: #f6f7f9;
+  --card: #fff;
+  --text: #1c2430;
+  --muted: #667085;
+  --accent: #1d5fd1;
+  --win: #1a7f4b;
+  --loss: #c0392b;
+  --line: #e3e6eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181f;
+    --card: #1d232c;
+    --text: #e8ecf2;
+    --muted: #98a2b3;
+    --accent: #6ea0ff;
+    --win: #4cc38a;
+    --loss: #ff7b6b;
+    --line: #2b3340;
+  }
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 28px 0 10px; }
+
+.sub { color: var(--muted); margin: 0 0 24px; font-size: .9rem; }
+
+/* ---------- Cartes de match ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.when { color: var(--muted); font-size: .85rem; }
+.venue { color: var(--muted); font-size: .85rem; }
+
+.teams { font-weight: 600; margin: 2px 0; }
+.teams .us { color: var(--accent); }
+
+/* ---------- Prochain match ---------- */
+.next { border: 2px solid var(--accent); padding: 16px; }
+
+.next .label {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* ---------- Résultats ---------- */
+.score { font-weight: 700; white-space: nowrap; text-align: right; }
+
+.score small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.win { color: var(--win); }
+.loss { color: var(--loss); }
+
+/* ---------- Messages ---------- */
+.empty { color: var(--muted); }
+.error { color: var(--loss); }

@@ -1,115 +1,18 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calendrier Lys lez Lannoy Volley</title>
-<style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2430; --muted:#667085; --accent:#1d5fd1; --win:#1a7f4b; --loss:#c0392b; --line:#e3e6eb; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14181f; --card:#1d232c; --text:#e8ecf2; --muted:#98a2b3; --accent:#6ea0ff; --win:#4cc38a; --loss:#ff7b6b; --line:#2b3340; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); line-height:1.4; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.5rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 24px; font-size: .9rem; }
-  h2 { font-size: 1.05rem; margin: 28px 0 10px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
-  .next { border-color: var(--accent); border-width: 2px; padding: 16px; }
-  .next .label { color: var(--accent); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-  .when { color: var(--muted); font-size: .85rem; }
-  .teams { font-weight: 600; margin: 2px 0; }
-  .teams .us { color: var(--accent); }
-  .venue { color: var(--muted); font-size: .85rem; }
-  .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-  .score { font-weight: 700; white-space: nowrap; text-align: right; }
-  .score small { display:block; font-weight: 400; color: var(--muted); font-size: .75rem; }
-  .win { color: var(--win); } .loss { color: var(--loss); }
-  .empty, .error { color: var(--muted); }
-  .error { color: var(--loss); }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendrier Lys lez Lannoy Volley</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>Calendrier Lys lez Lannoy Volley</h1>
-  <p class="sub" id="updated">Chargement…</p>
-  <div id="content"></div>
-</main>
+  <main>
+    <h1>Calendrier Lys lez Lannoy Volley</h1>
+    <p class="sub" id="updated">Chargement…</p>
+    <div id="content"></div>
+  </main>
 
-<script>
-// Mot présent dans le nom de ton club (identique à club_keyword dans config.json)
-const CLUB = "LANNOY";
-
-const fmtDate = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-const isUs = name => name.toUpperCase().includes(CLUB);
-
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function teamsLine(m) {
-  const p = el("div", "teams");
-  const home = el("span", isUs(m.home) ? "us" : "", m.home);
-  const away = el("span", isUs(m.away) ? "us" : "", m.away);
-  p.append(home, document.createTextNode(" – "), away);
-  return p;
-}
-
-function upcomingCard(m, isNext) {
-  const c = el("div", "card" + (isNext ? " next" : ""));
-  if (isNext) c.append(el("div", "label", "Prochain match"));
-  c.append(el("div", "when", fmtDate.format(new Date(m.date)) + (m.journee ? " · Journée " + m.journee : "")));
-  c.append(teamsLine(m));
-  if (m.venue) c.append(el("div", "venue", m.venue));
-  return c;
-}
-
-function resultCard(m) {
-  const c = el("div", "card row");
-  const left = el("div");
-  left.append(el("div", "when", fmtDate.format(new Date(m.date)) + (m.journee ? " · Journée " + m.journee : "")));
-  left.append(teamsLine(m));
-  const usHome = isUs(m.home);
-  const ourSets = usHome ? m.score_home : m.score_away;
-  const theirSets = usHome ? m.score_away : m.score_home;
-  const won = ourSets > theirSets;
-  const right = el("div", "score " + (won ? "win" : "loss"), m.score_home + " – " + m.score_away);
-  right.append(el("small", "", m.sets.map(s => s[0] + "-" + s[1]).join("  ")));
-  c.append(left, right);
-  return c;
-}
-
-async function main() {
-  const content = document.getElementById("content");
-  try {
-    const res = await fetch("data/matches.json?t=" + Date.now());
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const matches = data.matches;
-
-    document.getElementById("updated").textContent =
-      "Mis à jour le " + new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" }).format(new Date(data.updated_at));
-
-    const upcoming = matches.filter(m => m.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
-    const played = matches.filter(m => m.status === "played").sort((a, b) => b.date.localeCompare(a.date));
-
-    content.append(el("h2", "", "À venir"));
-    if (!upcoming.length) content.append(el("p", "empty", "Aucun match à venir."));
-    upcoming.forEach((m, i) => content.append(upcomingCard(m, i === 0)));
-
-    content.append(el("h2", "", "Résultats"));
-    if (!played.length) content.append(el("p", "empty", "Aucun match joué pour le moment."));
-    played.forEach(m => content.append(resultCard(m)));
-  } catch (err) {
-    document.getElementById("updated").textContent = "";
-    content.append(el("p", "error", "Impossible de charger les matchs (" + err.message + ")."));
-  }
-}
-main();
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
