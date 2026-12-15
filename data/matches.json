@@ -1,0 +1,373 @@
+{
+  "updated_at": "2026-12-15T14:58:42+00:00",
+  "matches": [
+    {
+      "id": "LIFL-PMB001",
+      "poule": "PMB",
+      "journee": 1,
+      "date": "2026-10-03T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "SAINT QUENTIN 2",
+      "venue": null,
+      "status": "played",
+      "score_home": 3,
+      "score_away": 0,
+      "sets": [
+        [
+          25,
+          15
+        ],
+        [
+          25,
+          17
+        ],
+        [
+          25,
+          21
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB010",
+      "poule": "PMB",
+      "journee": 2,
+      "date": "2026-10-10T18:00",
+      "home": "CAMBRAI 4",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": null,
+      "status": "played",
+      "score_home": 0,
+      "score_away": 3,
+      "sets": [
+        [
+          25,
+          27
+        ],
+        [
+          18,
+          25
+        ],
+        [
+          23,
+          25
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB012",
+      "poule": "PMB",
+      "journee": 3,
+      "date": "2026-10-24T20:30",
+      "home": "VILLEREAU 1",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": null,
+      "status": "played",
+      "score_home": 0,
+      "score_away": 3,
+      "sets": [
+        [
+          19,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          28,
+          30
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB019",
+      "poule": "PMB",
+      "journee": 4,
+      "date": "2026-10-31T15:30",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "TINQUEUX 1",
+      "venue": null,
+      "status": "played",
+      "score_home": 3,
+      "score_away": 0,
+      "sets": [
+        [
+          25,
+          18
+        ],
+        [
+          25,
+          20
+        ],
+        [
+          25,
+          9
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB023",
+      "poule": "PMB",
+      "journee": 5,
+      "date": "2026-11-07T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "BELLAING 2",
+      "venue": null,
+      "status": "played",
+      "score_home": 3,
+      "score_away": 1,
+      "sets": [
+        [
+          26,
+          24
+        ],
+        [
+          25,
+          20
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          25,
+          19
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB028",
+      "poule": "PMB",
+      "journee": 6,
+      "date": "2026-11-21T20:00",
+      "home": "LAON 1",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": null,
+      "status": "played",
+      "score_home": 1,
+      "score_away": 3,
+      "sets": [
+        [
+          12,
+          25
+        ],
+        [
+          26,
+          24
+        ],
+        [
+          11,
+          25
+        ],
+        [
+          13,
+          25
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB034",
+      "poule": "PMB",
+      "journee": 7,
+      "date": "2026-11-28T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "AMIENS METTROPOLE 3",
+      "venue": null,
+      "status": "played",
+      "score_home": 3,
+      "score_away": 0,
+      "sets": [
+        [
+          25,
+          17
+        ],
+        [
+          25,
+          16
+        ],
+        [
+          25,
+          8
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB037",
+      "poule": "PMB",
+      "journee": 8,
+      "date": "2026-12-05T19:00",
+      "home": "BEAUVAIS 2",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": null,
+      "status": "played",
+      "score_home": 1,
+      "score_away": 3,
+      "sets": [
+        [
+          18,
+          25
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          19,
+          25
+        ],
+        [
+          16,
+          25
+        ]
+      ],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB045",
+      "poule": "PMB",
+      "journee": 9,
+      "date": "2027-01-09T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "VILLENEUVE D'ASCQ 1",
+      "venue": "SALLE JULES FERRY",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB046",
+      "poule": "PMB",
+      "journee": 10,
+      "date": "2027-01-24T16:00",
+      "home": "SAINT QUENTIN 2",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": "GYMNASE PIERRE LAROCHE",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB055",
+      "poule": "PMB",
+      "journee": 11,
+      "date": "2027-01-30T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "CAMBRAI 4",
+      "venue": "SALLE JULES FERRY",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB057",
+      "poule": "PMB",
+      "journee": 12,
+      "date": "2027-02-06T20:30",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "VILLEREAU 1",
+      "venue": "SALLE JULES FERRY",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB064",
+      "poule": "PMB",
+      "journee": 13,
+      "date": "2027-02-14T11:30",
+      "home": "TINQUEUX 1",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": "GYMNASE DE LA CROIX CORDIER",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB068",
+      "poule": "PMB",
+      "journee": 14,
+      "date": "2027-03-13T20:00",
+      "home": "BELLAING 2",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": "SALLE GERMINAL",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB073",
+      "poule": "PMB",
+      "journee": 15,
+      "date": "2027-03-20T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "LAON 1",
+      "venue": "SALLE JULES FERRY",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB079",
+      "poule": "PMB",
+      "journee": 16,
+      "date": "2027-04-03T21:00",
+      "home": "AMIENS METTROPOLE 3",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": "GYMNASE DE LA PAIX",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB082",
+      "poule": "PMB",
+      "journee": 17,
+      "date": "2027-04-10T20:00",
+      "home": "LYS LEZ LANNOY 1",
+      "away": "BEAUVAIS 2",
+      "venue": "SALLE JULES FERRY",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    },
+    {
+      "id": "LIFL-PMB090",
+      "poule": "PMB",
+      "journee": 18,
+      "date": "2027-04-17T17:00",
+      "home": "VILLENEUVE D'ASCQ 1",
+      "away": "LYS LEZ LANNOY 1",
+      "venue": "SALLE TAMISE",
+      "status": "upcoming",
+      "score_home": null,
+      "score_away": null,
+      "sets": [],
+      "team": "Pré-Nationale M"
+    }
+  ]
+}
