@@ -79,7 +79,7 @@ h2 { font-size: 1.05rem; margin: 28px 0 10px; }
 .when { color: var(--muted); font-size: .85rem; }
 .venue { color: var(--muted); font-size: .85rem; }
 
-.teams { font-weight: 500; margin: 2px 0; }
+.teams { font-weight: 600; margin: 2px 0; }
 .teams .us { color: var(--accent); }
 
 /* ---------- Prochain match ---------- */
