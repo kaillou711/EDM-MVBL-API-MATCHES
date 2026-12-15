@@ -14,6 +14,7 @@
   :root {
     --bg: #14181f;
     --card: #1d232c;
+    --card-next : #FFFCC2;
     --text: #e8ecf2;
     --muted: #98a2b3;
     --accent: #FDD406;
@@ -68,7 +69,7 @@ h2 { font-size: 1.05rem; margin: 28px 0 10px; }
 .teams .us { color: var(--accent); }
 
 /* ---------- Prochain match ---------- */
-.next { border: 2px solid var(--accent); padding: 16px; }
+.next { border: 2px solid var(--accent); padding: 16px; background: var(--card-next);}
 
 .next .label {
   color: var(--accent);
