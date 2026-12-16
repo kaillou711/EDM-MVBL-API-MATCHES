@@ -47,12 +47,10 @@
 .sem-match.won { border-left-color: var(--win); }
 .sem-match.lost { border-left-color: var(--loss); }
 
-.sem-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.sem-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 6px; }
 .sem-time { font-weight: 600; }
 .sem-chip {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;       /* la pastille ne se raccourcit jamais */
   white-space: nowrap;
   padding: 1px 6px;
   border-radius: 3px;
