@@ -57,6 +57,11 @@ function resultCard(m) {
 }
 
 // ---------- Semaine ----------
+// Code affiché dans la pastille, selon le "label" de l'équipe dans config.json
+const TEAM_CODES = {
+  "Pré-Nationale M": "SGA",
+  // "M21": "M21F",
+};
 const fmtDM = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 const WEEK_SHORT = ["L", "M", "M", "J", "V", "S", "D"];
 let BY_DAY = {};      // { "2026-12-19": [match, match], ... }
@@ -99,7 +104,7 @@ function weekButton(label, aria, onClick) {
 function weekMatch(m) {
   const box = el("div", "sem-match");
   const top = el("div", "sem-top");
-  top.append(el("span", "sem-chip", m.short || m.team || "Match"), el("span", "sem-time", m.date.slice(11, 16)));
+  top.append(el("span", "sem-chip", m.short || TEAM_CODES[m.team] || m.team || "Match"), el("span", "sem-time", m.date.slice(11, 16)));
   box.append(top);
   if (m.status === "played") {
     const [o, t] = ourScore(m);
