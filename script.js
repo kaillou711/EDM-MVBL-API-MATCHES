@@ -17,9 +17,12 @@ function el(tag, className, text) {
   return e;
 }
 
-function whenLine(m) {
+function whenLine(m, withDate = true) {
   const journee = m.journee ? " · Journée " + m.journee : "";
-  return el("div", "when", fmtDate.format(new Date(m.date)) + journee);
+  if (withDate) return el("div", "when", fmtDate.format(new Date(m.date)) + journee);
+  const line = el("div", "when");
+  line.append(el("span", "code", teamCode(m)), document.createTextNode(" " + m.date.slice(11, 16) + journee));
+  return line;
 }
 
 function teamsLine(m) {
@@ -36,7 +39,7 @@ function teamsLine(m) {
 function upcomingCard(m, isNext) {
   const card = el("div", "card" + (isNext ? " next" : ""));
   if (isNext) card.append(el("div", "label", "À L'AFFICHE"));
-  card.append(whenLine(m), teamsLine(m));
+  card.append(whenLine(m, false), teamsLine(m));
   if (m.venue) card.append(el("div", "venue", m.venue));
   return card;
 }
@@ -45,7 +48,7 @@ function resultCard(m) {
   const card = el("div", "card row");
 
   const left = el("div");
-  left.append(whenLine(m), teamsLine(m));
+  left.append(whenLine(m, false), teamsLine(m));
 
   const ourSets = isUs(m.home) ? m.score_home : m.score_away;
   const theirSets = isUs(m.home) ? m.score_away : m.score_home;
@@ -173,6 +176,26 @@ function renderWeek(matches, container) {
 }
 
 // ---------- Affichage ----------
+// ---------- Regroupement par jour ----------
+const fmtDayTitle = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const capitalize = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const teamCode = (m) => m.short || TEAM_CODES[m.team] || m.team || "Match";
+
+// items est déjà trié par jour ; à l'intérieur d'un jour, les matchs sont classés par heure
+function appendByDay(list, items, makeCard) {
+  const groups = [];
+  items.forEach((m) => {
+    const key = m.date.slice(0, 10);
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(m);
+    else groups.push({ key, items: [m] });
+  });
+  groups.forEach((g) => {
+    list.append(el("h3", "day-title", capitalize(fmtDayTitle.format(new Date(g.key + "T12:00")))));
+    g.items.sort((a, b) => a.date.localeCompare(b.date)).forEach((m) => list.append(makeCard(m)));
+  });
+}
+
 function render(matches, container) {
   renderWeek(matches, container); // la semaine s'affiche au-dessus des listes
 
@@ -192,10 +215,10 @@ function render(matches, container) {
     list.replaceChildren();
     if (which === "upcoming") {
       if (!upcoming.length) list.append(el("p", "empty", "Aucun match à venir."));
-      upcoming.forEach((m, i) => list.append(upcomingCard(m, i === 0)));
+      appendByDay(list, upcoming, (m) => upcomingCard(m, m === upcoming[0]));
     } else {
       if (!played.length) list.append(el("p", "empty", "Aucun match joué pour le moment."));
-      played.forEach((m) => list.append(resultCard(m)));
+      appendByDay(list, played, resultCard);
     }
   }
 
