@@ -179,13 +179,36 @@ function render(matches, container) {
   const upcoming = matches.filter((m) => m.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
   const played = matches.filter((m) => m.status === "played").sort((a, b) => b.date.localeCompare(a.date));
 
-  container.append(el("h2", "", "À venir"));
-  if (!upcoming.length) container.append(el("p", "empty", "Aucun match à venir."));
-  upcoming.forEach((m, i) => container.append(upcomingCard(m, i === 0)));
+  // Deux onglets : "À venir" (par défaut) et "Passés"
+  const tabs = el("div", "list-tabs");
+  const list = el("div", "list");
+  const buttons = {};
 
-  container.append(el("h2", "", "Résultats"));
-  if (!played.length) container.append(el("p", "empty", "Aucun match joué pour le moment."));
-  played.forEach((m) => container.append(resultCard(m)));
+  function showList(which) {
+    Object.entries(buttons).forEach(([key, b]) => {
+      b.classList.toggle("active", key === which);
+      b.setAttribute("aria-pressed", key === which);
+    });
+    list.replaceChildren();
+    if (which === "upcoming") {
+      if (!upcoming.length) list.append(el("p", "empty", "Aucun match à venir."));
+      upcoming.forEach((m, i) => list.append(upcomingCard(m, i === 0)));
+    } else {
+      if (!played.length) list.append(el("p", "empty", "Aucun match joué pour le moment."));
+      played.forEach((m) => list.append(resultCard(m)));
+    }
+  }
+
+  [["upcoming", "À venir"], ["played", "Passés"]].forEach(([key, label]) => {
+    const b = el("button", "list-tab", label);
+    b.type = "button";
+    b.addEventListener("click", () => showList(key));
+    buttons[key] = b;
+    tabs.append(b);
+  });
+
+  container.append(tabs, list);
+  showList(upcoming.length || !played.length ? "upcoming" : "played");
 }
 
 async function main() {
