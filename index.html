@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calendrier Lys lez Lannoy Volley</title>
+  <title>Calendrier de la saison – Lys lez Lannoy Volley</title>
   <link rel="stylesheet" href="style/style.css">
   <link rel="stylesheet" href="style/semaine.css">
-  <link rel="icon" type="image/png" href="image/favicon.jpg">
+  <link rel="icon" type="image/jpeg" href="image/favicon.jpg">
 </head>
 <body>
-  <header class="nav">
-    <img src="image/edm-logo.png" height="40px">
-    <span>ACCUEIL</span>
-  </header>
   <main>
-    <div id="content"></div>
+    <h1>Calendrier de la saison</h1>
     <p class="sub" id="updated">Chargement…</p>
+
+    <!-- Vide : calendrier.js y place les 12 mois, de septembre à août -->
+    <div id="content"></div>
   </main>
 
+  <script>window.PAGE = "calendar";</script>
   <script src="script.js"></script>
+  <script src="calendrier.js"></script>
 </body>
 </html>
