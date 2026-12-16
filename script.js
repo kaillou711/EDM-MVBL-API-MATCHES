@@ -3,7 +3,7 @@ const CLUB = "LANNOY";
 const DATA_URL = "data/matches.json";
 
 const fmtDate = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
+  weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", //définie le style de la date exemple : lundi 1 janvier 00:00
 });
 const fmtUpdated = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
 
@@ -56,8 +56,113 @@ function resultCard(m) {
   return card;
 }
 
+// ---------- Semaine ----------
+const fmtDM = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+const WEEK_SHORT = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+let BY_DAY = {};      // { "2026-12-19": [match, match], ... }
+let weekStart = null; // le lundi de la semaine affichée
+
+const pad = (n) => String(n).padStart(2, "0");
+const dayKey = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+
+function ourScore(m) {
+  return isUs(m.home) ? [m.score_home, m.score_away] : [m.score_away, m.score_home];
+}
+
+function mondayOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // recule jusqu'au lundi
+  return x;
+}
+
+// Semaine de départ : la semaine en cours si elle a un match, sinon celle du prochain match
+function initialWeek(matches) {
+  const all = matches.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const now = new Date();
+  const mon = mondayOf(now);
+  const from = dayKey(mon);
+  const to = dayKey(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6));
+  if (all.some((m) => m.date.slice(0, 10) >= from && m.date.slice(0, 10) <= to)) return mon;
+  const t = all.find((m) => m.date.slice(0, 10) >= dayKey(now)) || all[all.length - 1];
+  return t ? mondayOf(new Date(t.date.slice(0, 10) + "T12:00")) : mon;
+}
+
+function weekButton(label, aria, onClick) {
+  const b = el("button", "sem-btn", label);
+  b.type = "button";
+  b.setAttribute("aria-label", aria);
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+// Un match = pastille du niveau + heure (le détail s'affiche au survol)
+function weekMatch(m) {
+  const box = el("div", "sem-match");
+  const top = el("div", "sem-top");
+  top.append(el("span", "sem-chip", m.short || m.team || "Match"), el("span", "sem-time", m.date.slice(11, 16)));
+  box.append(top);
+  if (m.status === "played") {
+    const [o, t] = ourScore(m);
+    box.classList.add(o > t ? "won" : "lost"); // liseré vert ou rouge
+  }
+  box.title = m.home + " – " + m.away;
+  return box;
+}
+
+function showWeek(wrap) {
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
+  const todayKey = dayKey(new Date());
+  const move = (n) => {
+    weekStart = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + n);
+    showWeek(wrap);
+  };
+
+  const head = el("div", "sem-head");
+  head.append(
+    el("h2", "sem-title", "Semaine du " + fmtDM.format(days[0]) + " au " + fmtDM.format(days[6])),
+    weekButton("Aujourd’hui", "Revenir à la semaine en cours", () => { weekStart = mondayOf(new Date()); showWeek(wrap); }),
+    weekButton("‹", "Semaine précédente", () => move(-7)),
+    weekButton("›", "Semaine suivante", () => move(7))
+  );
+
+  const grid = el("div", "sem-grid");
+  days.forEach((d, i) => {
+    const key = dayKey(d);
+    const matches = BY_DAY[key] || [];
+    const col = el("div", "sem-day" + (key < todayKey ? " past" : "") + (key === todayKey ? " today" : ""));
+
+    const h = el("div", "sem-dayhead");
+    h.append(el("span", "", WEEK_SHORT[i]), el("span", "sem-num", d.getDate()));
+
+    const body = el("div", "sem-body");
+    if (matches.length) matches.forEach((m) => body.append(weekMatch(m)));
+    else body.append(el("div", "sem-none", "Pas de match"));
+
+    col.append(h, body);
+    grid.append(col);
+  });
+
+  wrap.replaceChildren(head, grid);
+}
+
+function renderWeek(matches, container) {
+  BY_DAY = {};
+  matches.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((m) => {
+    const key = m.date.slice(0, 10); // "2026-12-19T20:00" -> "2026-12-19"
+    (BY_DAY[key] = BY_DAY[key] || []).push(m);
+  });
+  weekStart = initialWeek(matches);
+
+  const wrap = el("section", "sem");
+  container.append(wrap);
+  showWeek(wrap);
+}
+
 // ---------- Affichage ----------
 function render(matches, container) {
+  renderWeek(matches, container); // la semaine s'affiche au-dessus des listes
+
   const upcoming = matches.filter((m) => m.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
   const played = matches.filter((m) => m.status === "played").sort((a, b) => b.date.localeCompare(a.date));
 
