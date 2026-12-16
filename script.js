@@ -181,40 +181,45 @@ function renderWeek(matches, container) {
 }
 
 // ---------- Affichage ----------
-// ---------- En-tête : titre à gauche, icône de calendrier en haut à droite ----------
-const SVG_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const ICON_CALENDAR = "<svg " + SVG_ATTR + '><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-const ICON_BACK = "<svg " + SVG_ATTR + '><path d="M15 5l-7 7 7 7"/></svg>';
+// ---------- Barre de navigation (en haut de toutes les pages) ----------
+// À gauche : logo + ACCUEIL. À droite : icône du calendrier de la saison.
+const LOGO_URL = "image/favicon.jpg"; // ← mets ici le chemin de ton logo (ex. "image/logo.png")
+const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 
-// kind = "home" (icône calendrier) ou "calendar" (flèche retour)
-function buildHeader(kind) {
-  const link = document.createElement("a");
-  link.className = "gc-open";
-  if (kind === "calendar") {
-    link.href = "index.html";
-    link.title = "Retour à l’accueil";
-    link.setAttribute("aria-label", "Retour à l’accueil");
-    link.innerHTML = ICON_BACK;
-  } else {
-    link.href = "calendrier.html";
-    link.title = "Calendrier de la saison";
-    link.setAttribute("aria-label", "Ouvrir le calendrier de la saison");
-    link.innerHTML = ICON_CALENDAR;
-  }
-  // Mise en forme de secours : l'icône reste bien placée même si semaine.css n'est pas chargé
-  link.style.cssText = "flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line,#888);border-radius:8px;color:inherit;text-decoration:none";
+function buildNav(page) { // page = "home" ou "calendar" : sert à souligner le lien de la page en cours
+  if (document.querySelector(".site-nav")) return;
 
-  const bar = el("div", "top-bar");
-  bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
+  const home = document.createElement("a");
+  home.className = "nav-brand";
+  home.href = "index.html";
+  if (page === "home") home.setAttribute("aria-current", "page");
 
-  const h1 = document.querySelector("h1");
-  if (h1) {
-    h1.replaceWith(bar);
-    bar.append(h1, link);
-  } else {
-    (document.querySelector("main") || document.body).prepend(bar);
-    bar.append(link);
-  }
+  const logo = document.createElement("img");
+  logo.className = "nav-logo";
+  logo.src = LOGO_URL;
+  logo.alt = "";
+  logo.addEventListener("error", () => logo.remove()); // pas de logo trouvé : il reste juste ACCUEIL
+  home.append(logo, el("span", "nav-brand-text", "ACCUEIL"));
+
+  const cal = document.createElement("a");
+  cal.className = "nav-cal";
+  cal.href = "calendrier.html";
+  cal.title = "Calendrier de la saison";
+  cal.setAttribute("aria-label", "Calendrier de la saison");
+  if (page === "calendar") cal.setAttribute("aria-current", "page");
+  cal.innerHTML = ICON_CALENDAR;
+
+  const inner = el("div", "site-nav-inner");
+  // mise en page de secours si semaine.css n'est pas chargé
+  inner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
+  home.style.cssText = "display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none";
+  cal.style.cssText = "display:flex;color:inherit;text-decoration:none";
+  inner.append(home, cal);
+
+  const nav = el("nav", "site-nav");
+  nav.setAttribute("aria-label", "Navigation principale");
+  nav.append(inner);
+  document.body.prepend(nav);
 }
 
 // ---------- Regroupement par jour ----------
@@ -291,6 +296,6 @@ async function main() {
   }
 }
 
-buildHeader(window.PAGE === "calendar" ? "calendar" : "home");
+buildNav(window.PAGE === "calendar" ? "calendar" : "home");
 if (window.PAGE !== "calendar") main(); // la page calendrier a son propre démarrage (calendrier.js)
 
