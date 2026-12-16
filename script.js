@@ -183,7 +183,7 @@ function renderWeek(matches, container) {
 // ---------- Affichage ----------
 // ---------- Barre de navigation (en haut de toutes les pages) ----------
 // À gauche : logo + ACCUEIL. À droite : icône du calendrier de la saison.
-const LOGO_URL = "image/favicon.jpg"; // ← mets ici le chemin de ton logo (ex. "image/logo.png")
+const LOGO_URL = "image/edm-logo.png";
 const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 
 function buildNav(page) { // page = "home" ou "calendar" : sert à souligner le lien de la page en cours
@@ -213,7 +213,7 @@ function buildNav(page) { // page = "home" ou "calendar" : sert à souligner le 
   // mise en page de secours si semaine.css n'est pas chargé
   inner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
   home.style.cssText = "display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none";
-  cal.style.cssText = "display:flex;color:inherit;text-decoration:none";
+  cal.style.cssText = "width:38px;height:38px;display:grid;place-items:center;color:inherit;text-decoration:none";
   inner.append(home, cal);
 
   const nav = el("nav", "site-nav");
