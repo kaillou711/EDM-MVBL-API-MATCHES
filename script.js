@@ -58,7 +58,7 @@ function resultCard(m) {
 
 // ---------- Semaine ----------
 const fmtDM = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-const WEEK_SHORT = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+const WEEK_SHORT = ["L", "M", "M", "J", "V", "S", "D"];
 let BY_DAY = {};      // { "2026-12-19": [match, match], ... }
 let weekStart = null; // le lundi de la semaine affichée
 
