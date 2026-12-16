@@ -114,6 +114,14 @@ function weekMatch(m) {
   return box;
 }
 
+// Titre de la semaine : le mois, ou les deux mois séparés d'un tiret si la semaine est à cheval
+const fmtMonthName = new Intl.DateTimeFormat("fr-FR", { month: "long" });
+function weekTitle(days) {
+  const a = fmtMonthName.format(days[0]);
+  const b = fmtMonthName.format(days[6]);
+  return [...new Set([a, b])].map((n) => n.charAt(0).toUpperCase() + n.slice(1)).join(" – ");
+}
+
 function showWeek(wrap) {
   const days = Array.from({ length: 7 }, (_, i) =>
     new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
@@ -125,7 +133,7 @@ function showWeek(wrap) {
 
   const head = el("div", "sem-head");
   head.append(
-    el("h2", "sem-title", "Semaine du " + fmtDM.format(days[0]) + " au " + fmtDM.format(days[6])),
+    el("h2", "sem-title", weekTitle(days)),
     weekButton("Aujourd’hui", "Revenir à la semaine en cours", () => { weekStart = mondayOf(new Date()); showWeek(wrap); }),
     weekButton("‹", "Semaine précédente", () => move(-7)),
     weekButton("›", "Semaine suivante", () => move(7))
