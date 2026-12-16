@@ -182,39 +182,46 @@ function renderWeek(matches, container) {
 
 // ---------- Affichage ----------
 // ---------- Barre de navigation (en haut de toutes les pages) ----------
-// À gauche : logo + ACCUEIL. À droite : icône du calendrier de la saison.
-const LOGO_URL = "image/edm-logo.png";
-const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+// À gauche : logo + nom de la page (ACCUEIL ou CALENDRIER), non cliquable.
+// À droite : sur l'accueil, l'icône calendrier ; sur le calendrier, une flèche pour revenir.
+const LOGO_URL = "image/edm-logo.png"; // ← chemin de ton logo
+const SVG_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICON_CALENDAR = "<svg " + SVG_ATTR + '><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const ICON_BACK = "<svg " + SVG_ATTR + '><path d="M15 5l-7 7 7 7"/></svg>';
 
-function buildNav(page) { // page = "home" ou "calendar" : sert à souligner le lien de la page en cours
+function buildNav(page) { // page = "home" ou "calendar"
   if (document.querySelector(".site-nav")) return;
 
-  const home = document.createElement("a");
-  home.className = "nav-brand";
-  home.href = "index.html";
-  if (page === "home") home.setAttribute("aria-current", "page");
-
+  // Gauche : logo + titre de la page (pas un lien)
   const logo = document.createElement("img");
   logo.className = "nav-logo";
   logo.src = LOGO_URL;
   logo.alt = "";
-  logo.addEventListener("error", () => logo.remove()); // pas de logo trouvé : il reste juste ACCUEIL
-  home.append(logo, el("span", "nav-brand-text", "ACCUEIL"));
+  logo.addEventListener("error", () => logo.remove()); // pas de logo trouvé : il reste le titre
 
-  const cal = document.createElement("a");
-  cal.className = "nav-cal";
-  cal.href = "calendrier.html";
-  cal.title = "Calendrier de la saison";
-  cal.setAttribute("aria-label", "Calendrier de la saison");
-  if (page === "calendar") cal.setAttribute("aria-current", "page");
-  cal.innerHTML = ICON_CALENDAR;
+  const brand = el("div", "nav-brand");
+  brand.style.cssText = "display:flex;align-items:center;gap:10px"; // mise en page de secours
+  brand.append(logo, el("span", "nav-brand-text", page === "calendar" ? "CALENDRIER" : "ACCUEIL"));
+
+  // Droite : icône calendrier (accueil) ou flèche de retour (calendrier)
+  const btn = document.createElement("a");
+  btn.className = "nav-cal";
+  if (page === "calendar") {
+    btn.href = "index.html";
+    btn.title = "Retour à l’accueil";
+    btn.setAttribute("aria-label", "Retour à l’accueil");
+    btn.innerHTML = ICON_BACK;
+  } else {
+    btn.href = "calendrier.html";
+    btn.title = "Calendrier de la saison";
+    btn.setAttribute("aria-label", "Ouvrir le calendrier de la saison");
+    btn.innerHTML = ICON_CALENDAR;
+  }
+  btn.style.cssText = "width:38px;height:38px;display:grid;place-items:center;color:inherit;text-decoration:none";
 
   const inner = el("div", "site-nav-inner");
-  // mise en page de secours si semaine.css n'est pas chargé
   inner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
-  home.style.cssText = "display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none";
-  cal.style.cssText = "width:38px;height:38px;display:grid;place-items:center;color:inherit;text-decoration:none";
-  inner.append(home, cal);
+  inner.append(brand, btn);
 
   const nav = el("nav", "site-nav");
   nav.setAttribute("aria-label", "Navigation principale");
