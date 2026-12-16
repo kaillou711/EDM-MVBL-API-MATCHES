@@ -162,12 +162,17 @@ function showWeek(wrap) {
   wrap.replaceChildren(head, grid);
 }
 
-function renderWeek(matches, container) {
+// Range les matchs par jour : { "2026-12-19": [match, match], ... }
+function indexByDay(matches) {
   BY_DAY = {};
   matches.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((m) => {
     const key = m.date.slice(0, 10); // "2026-12-19T20:00" -> "2026-12-19"
     (BY_DAY[key] = BY_DAY[key] || []).push(m);
   });
+}
+
+function renderWeek(matches, container) {
+  indexByDay(matches);
   weekStart = initialWeek(matches);
 
   const wrap = el("section", "sem");
@@ -176,185 +181,40 @@ function renderWeek(matches, container) {
 }
 
 // ---------- Affichage ----------
-// ---------- Grand calendrier (saison de septembre à août) ----------
-const GC_MONTHS = ["Sept.", "Oct.", "Nov.", "Déc.", "Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août"];
-const GC_DAYS = ["L", "M", "M", "J", "V", "S", "D"];
-const fmtMonthYear = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
-// Icône de calendrier simple (trait fin, prend la couleur du texte)
-const CAL_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+// ---------- En-tête : titre à gauche, icône de calendrier en haut à droite ----------
+const SVG_ATTR = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICON_CALENDAR = "<svg " + SVG_ATTR + '><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const ICON_BACK = "<svg " + SVG_ATTR + '><path d="M15 5l-7 7 7 7"/></svg>';
 
-let gcSeason = 0;       // année de début de saison (2026 pour 2026/2027)
-let gcIndex = 0;        // 0 = septembre ... 11 = août
-let gcSelected = null;  // jour cliqué : "2026-12-19"
-let gcOverlay = null, gcModal = null, gcOpener = null;
-
-const gcMonthDate = (i) => new Date(gcSeason, 8 + i, 1);
-
-// La saison commence en septembre : on la déduit du premier match
-function seasonStartYear() {
-  const first = Object.keys(BY_DAY).sort()[0];
-  const d = first ? new Date(first + "T12:00") : new Date();
-  return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
-}
-
-// Mois affiché à l'ouverture : le mois en cours (borné entre septembre et août)
-function gcInitialIndex() {
-  const now = new Date();
-  const i = (now.getFullYear() - gcSeason) * 12 + now.getMonth() - 8;
-  return Math.min(11, Math.max(0, i));
-}
-
-function gcButton(label, aria, onClick, className, id) {
-  const b = el("button", className, label);
-  b.type = "button";
-  b.setAttribute("aria-label", aria);
-  b.dataset.gc = id;
-  b.addEventListener("click", onClick);
-  return b;
-}
-
-function gcChip(m) {
-  const chip = el("span", "gc-chip", teamCode(m));
-  chip.title = m.date.slice(11, 16) + " · " + m.home + " – " + m.away;
-  if (m.status === "played") {
-    const [o, t] = ourScore(m);
-    chip.classList.add(o > t ? "won" : "lost"); // liseré vert ou rouge
+// kind = "home" (icône calendrier) ou "calendar" (flèche retour)
+function buildHeader(kind) {
+  const link = document.createElement("a");
+  link.className = "gc-open";
+  if (kind === "calendar") {
+    link.href = "index.html";
+    link.title = "Retour à l’accueil";
+    link.setAttribute("aria-label", "Retour à l’accueil");
+    link.innerHTML = ICON_BACK;
+  } else {
+    link.href = "calendrier.html";
+    link.title = "Calendrier de la saison";
+    link.setAttribute("aria-label", "Ouvrir le calendrier de la saison");
+    link.innerHTML = ICON_CALENDAR;
   }
-  return chip;
-}
-
-function gcGo(i) {
-  gcIndex = Math.min(11, Math.max(0, i));
-  gcSelected = null;
-  gcRender();
-}
-
-function gcRender() {
-  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.gc : null;
-  const first = gcMonthDate(gcIndex);
-  const y = first.getFullYear();
-  const m = first.getMonth();
-  const keys = Object.keys(BY_DAY);
-
-  // En-tête : mois, précédent / suivant, fermer
-  const head = el("div", "gc-head");
-  const prev = gcButton("‹", "Mois précédent", () => gcGo(gcIndex - 1), "gc-btn", "prev");
-  const next = gcButton("›", "Mois suivant", () => gcGo(gcIndex + 1), "gc-btn", "next");
-  prev.disabled = gcIndex === 0;
-  next.disabled = gcIndex === 11;
-  head.append(
-    el("h2", "gc-title", capitalize(fmtMonthYear.format(first))), prev, next,
-    gcButton("×", "Fermer le calendrier", closeBigCalendar, "gc-btn gc-close", "close")
-  );
-
-  // Les 12 mois de la saison ; un point sous le mois s'il contient des matchs
-  const strip = el("div", "gc-months");
-  GC_MONTHS.forEach((label, i) => {
-    const d = gcMonthDate(i);
-    const prefix = d.getFullYear() + "-" + pad(d.getMonth() + 1);
-    const has = keys.some((k) => k.startsWith(prefix));
-    const b = el("button", "gc-month" + (i === gcIndex ? " active" : "") + (has ? " has" : ""), label);
-    b.type = "button";
-    b.dataset.gc = "m" + i;
-    b.addEventListener("click", () => gcGo(i));
-    strip.append(b);
-  });
-
-  // Grille du mois (semaine du lundi au dimanche)
-  const grid = el("div", "gc-grid");
-  GC_DAYS.forEach((l) => grid.append(el("div", "gc-dow", l)));
-  const offset = (first.getDay() + 6) % 7;
-  const dim = new Date(y, m + 1, 0).getDate();
-  const rows = Math.ceil((offset + dim) / 7);
-  const todayKey = dayKey(new Date());
-
-  for (let i = 0; i < rows * 7; i++) {
-    const dayNum = i - offset + 1;
-    if (dayNum < 1 || dayNum > dim) { grid.append(el("div", "gc-day blank")); continue; }
-
-    const date = new Date(y, m, dayNum);
-    const key = dayKey(date);
-    const matches = BY_DAY[key] || [];
-    const cell = matches.length ? el("button", "gc-day has") : el("div", "gc-day");
-    if (key < todayKey) cell.classList.add("past");
-    if (key === todayKey) cell.classList.add("today");
-    if (key === gcSelected) cell.classList.add("selected");
-    cell.append(el("span", "gc-num", dayNum));
-
-    if (matches.length) {
-      cell.type = "button";
-      cell.dataset.gc = "d" + key;
-      cell.setAttribute("aria-label", fmtDayTitle.format(date) + " : " + matches.length + (matches.length > 1 ? " matchs" : " match"));
-      const chips = el("span", "gc-chips");
-      matches.forEach((mm) => chips.append(gcChip(mm)));
-      cell.append(chips);
-      cell.addEventListener("click", () => {
-        gcSelected = gcSelected === key ? null : key;
-        gcRender();
-      });
-    }
-    grid.append(cell);
-  }
-
-  // Détail du jour cliqué
-  let detail = null;
-  if (gcSelected && BY_DAY[gcSelected]) {
-    detail = el("section", "gc-detail");
-    appendByDay(detail, BY_DAY[gcSelected].slice(), (mm) => (mm.status === "played" ? resultCard(mm) : upcomingCard(mm, false)));
-  }
-
-  gcModal.replaceChildren(head, strip, grid, ...(detail ? [detail] : []));
-  if (focused) {
-    const again = gcModal.querySelector('[data-gc="' + focused + '"]');
-    if (again && !again.disabled) again.focus();
-  }
-  if (detail && detail.scrollIntoView) detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
-}
-
-function openBigCalendar() {
-  gcIndex = gcInitialIndex();
-  gcSelected = null;
-  gcOverlay.hidden = false;
-  document.body.style.overflow = "hidden"; // la page derrière ne défile plus
-  gcRender();
-  const close = gcModal.querySelector(".gc-close");
-  if (close) close.focus();
-}
-
-function closeBigCalendar() {
-  gcOverlay.hidden = true;
-  document.body.style.overflow = "";
-  if (gcOpener) gcOpener.focus();
-}
-
-function setupBigCalendar() {
-  if (gcOverlay) return; // une seule fois
-  gcSeason = seasonStartYear();
-
-  // Bouton calendrier en haut à droite, à côté du titre
-  gcOpener = el("button", "gc-open");
-  gcOpener.type = "button";
-  gcOpener.title = "Calendrier de la saison";
-  gcOpener.setAttribute("aria-label", "Ouvrir le calendrier de la saison");
-  gcOpener.innerHTML = CAL_ICON;
-  gcOpener.addEventListener("click", openBigCalendar);
+  // Mise en forme de secours : l'icône reste bien placée même si semaine.css n'est pas chargé
+  link.style.cssText = "flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line,#888);border-radius:8px;color:inherit;text-decoration:none";
 
   const bar = el("div", "top-bar");
-  const h1 = document.querySelector("h1");
-  if (h1) { h1.replaceWith(bar); bar.append(h1, gcOpener); }
-  else { const main = document.querySelector("main") || document.body; main.prepend(bar); bar.append(gcOpener); }
+  bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px";
 
-  // Fenêtre du grand calendrier (cachée tant qu'on ne clique pas)
-  gcOverlay = el("div", "gc-overlay");
-  gcOverlay.hidden = true;
-  gcModal = el("div", "gc-modal");
-  gcModal.setAttribute("role", "dialog");
-  gcModal.setAttribute("aria-modal", "true");
-  gcModal.setAttribute("aria-label", "Calendrier de la saison");
-  gcOverlay.append(gcModal);
-  gcOverlay.addEventListener("click", (e) => { if (e.target === gcOverlay) closeBigCalendar(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !gcOverlay.hidden) closeBigCalendar(); });
-  document.body.append(gcOverlay);
+  const h1 = document.querySelector("h1");
+  if (h1) {
+    h1.replaceWith(bar);
+    bar.append(h1, link);
+  } else {
+    (document.querySelector("main") || document.body).prepend(bar);
+    bar.append(link);
+  }
 }
 
 // ---------- Regroupement par jour ----------
@@ -379,7 +239,6 @@ function appendByDay(list, items, makeCard) {
 
 function render(matches, container) {
   renderWeek(matches, container); // la semaine s'affiche au-dessus des listes
-  setupBigCalendar();             // bouton calendrier en haut à droite
 
   const upcoming = matches.filter((m) => m.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
   const played = matches.filter((m) => m.status === "played").sort((a, b) => b.date.localeCompare(a.date));
@@ -432,4 +291,6 @@ async function main() {
   }
 }
 
-main();
+buildHeader(window.PAGE === "calendar" ? "calendar" : "home");
+if (window.PAGE !== "calendar") main(); // la page calendrier a son propre démarrage (calendrier.js)
+
