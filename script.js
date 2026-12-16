@@ -188,6 +188,7 @@ const ICON_BACK = "<svg " + SVG_ATTR + '><path d="M15 5l-7 7 7 7"/></svg>';
 
 // kind = "home" (icône calendrier) ou "calendar" (flèche retour)
 function buildHeader(kind) {
+  if (document.querySelector("a.gc-open")) return; // l'icône est déjà dans le HTML : rien à faire
   const link = document.createElement("a");
   link.className = "gc-open";
   if (kind === "calendar") {
