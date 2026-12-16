@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Récupère les matchs d'une ou plusieurs poules sur le site de la FFvolley
-et les enregistre dans data/matches.json.
+et les enregistre dans data/matches.json, avec le classement de chaque poule.
 
 Usage :
     python scraper.py                  # télécharge les pages en ligne
@@ -106,11 +106,47 @@ def keep_club(matches, keyword):
     return [m for m in matches if k in m["home"].upper() or k in m["away"].upper()]
 
 
-# ---------- 5. ENREGISTRER (en gardant l'historique) ----------
+# ---------- 5. CLASSEMENT DE LA POULE ----------
+def compute_standings(matches):
+    """Classement calculé sur TOUS les matchs de la poule (avant le filtre sur le club).
+    Barème FFvolley : victoire 3-0 ou 3-1 = 3 pts (défaite 0) ; victoire 3-2 = 2 pts (défaite 1)."""
+    table = {}
+
+    def row(name):
+        return table.setdefault(name, {"team": name, "points": 0, "won": 0, "lost": 0,
+                                       "sets_for": 0, "sets_against": 0})
+
+    for m in matches:
+        home, away = row(m["home"]), row(m["away"])  # une équipe sans match joué apparaît quand même
+        if m["status"] != "played":
+            continue
+        sh, sa = m["score_home"], m["score_away"]
+        winner, loser = (home, away) if sh > sa else (away, home)
+        w_sets, l_sets = max(sh, sa), min(sh, sa)
+        winner["won"] += 1
+        loser["lost"] += 1
+        winner["points"] += 3 if l_sets <= 1 else 2
+        loser["points"] += 0 if l_sets <= 1 else 1
+        home["sets_for"] += sh
+        home["sets_against"] += sa
+        away["sets_for"] += sa
+        away["sets_against"] += sh
+
+    rows = []
+    for r in table.values():
+        r["diff"] = r["sets_for"] - r["sets_against"]
+        rows.append(r)
+    # Classement : points, puis victoires, puis différence de sets, puis ordre alphabétique
+    rows.sort(key=lambda r: (-r["points"], -r["won"], -r["diff"], r["team"]))
+    return rows
+
+
+# ---------- 6. ENREGISTRER (en gardant l'historique) ----------
 def load_existing():
     if OUTPUT.exists():
-        return {m["id"]: m for m in json.loads(OUTPUT.read_text(encoding="utf-8"))["matches"]}
-    return {}
+        data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        return {m["id"]: m for m in data["matches"]}, data.get("standings", {})
+    return {}, {}
 
 
 def main():
@@ -119,7 +155,7 @@ def main():
     args = ap.parse_args()
 
     config = json.loads(Path("config.json").read_text(encoding="utf-8"))
-    existing, errors = load_existing(), 0
+    (existing, standings), errors = load_existing(), 0
 
     for team in config["teams"]:
         print(f"> {team['label']} ({team['codent']} / {team['poule']})")
@@ -128,6 +164,7 @@ def main():
             matches = parse_matches(html_to_text(html), team["poule"])
             if not matches:  # la fédé a sûrement changé sa page : on préfère échouer bruyamment
                 raise ValueError("aucun match trouvé")
+            standings[team["label"]] = compute_standings(matches)  # toute la poule, pas seulement le club
             for m in keep_club(matches, team["club_keyword"]):
                 m["team"] = team["label"]
                 m["id"] = f"{team['codent']}-{m['id']}"  # unique même si deux ligues ont une poule du même nom
@@ -144,6 +181,7 @@ def main():
 
     OUTPUT.parent.mkdir(exist_ok=True)
     payload = {"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "standings": standings,
                "matches": sorted(existing.values(), key=lambda m: m["date"])}
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"OK : {len(payload['matches'])} matchs dans {OUTPUT}")

@@ -1,5 +1,99 @@
 {
-  "updated_at": "2026-12-15T14:58:42+00:00",
+  "updated_at": "2026-12-16T16:18:00+00:00",
+  "standings": {
+    "Pré-Nationale M": [
+      {
+        "team": "LYS LEZ LANNOY 1",
+        "points": 24,
+        "won": 8,
+        "lost": 0,
+        "sets_for": 24,
+        "sets_against": 3,
+        "diff": 21
+      },
+      {
+        "team": "VILLEREAU 1",
+        "points": 20,
+        "won": 7,
+        "lost": 1,
+        "sets_for": 21,
+        "sets_against": 6,
+        "diff": 15
+      },
+      {
+        "team": "AMIENS METTROPOLE 3",
+        "points": 17,
+        "won": 6,
+        "lost": 2,
+        "sets_for": 20,
+        "sets_against": 12,
+        "diff": 8
+      },
+      {
+        "team": "BEAUVAIS 2",
+        "points": 16,
+        "won": 5,
+        "lost": 3,
+        "sets_for": 18,
+        "sets_against": 12,
+        "diff": 6
+      },
+      {
+        "team": "BELLAING 2",
+        "points": 12,
+        "won": 4,
+        "lost": 4,
+        "sets_for": 16,
+        "sets_against": 14,
+        "diff": 2
+      },
+      {
+        "team": "VILLENEUVE D'ASCQ 1",
+        "points": 11,
+        "won": 4,
+        "lost": 4,
+        "sets_for": 15,
+        "sets_against": 17,
+        "diff": -2
+      },
+      {
+        "team": "CAMBRAI 4",
+        "points": 11,
+        "won": 3,
+        "lost": 5,
+        "sets_for": 13,
+        "sets_against": 15,
+        "diff": -2
+      },
+      {
+        "team": "SAINT QUENTIN 2",
+        "points": 4,
+        "won": 1,
+        "lost": 7,
+        "sets_for": 7,
+        "sets_against": 22,
+        "diff": -15
+      },
+      {
+        "team": "TINQUEUX 1",
+        "points": 3,
+        "won": 1,
+        "lost": 7,
+        "sets_for": 8,
+        "sets_against": 23,
+        "diff": -15
+      },
+      {
+        "team": "LAON 1",
+        "points": 2,
+        "won": 1,
+        "lost": 7,
+        "sets_for": 5,
+        "sets_against": 23,
+        "diff": -18
+      }
+    ]
+  },
   "matches": [
     {
       "id": "LIFL-PMB001",
@@ -250,7 +344,7 @@
       "date": "2027-01-24T16:00",
       "home": "SAINT QUENTIN 2",
       "away": "LYS LEZ LANNOY 1",
-      "venue": "GYMNASE PIERRE LAROCHE",
+      "venue": "GYMNASE PIERRE LAROCHE RENIA ENZO/BELGHARBI MOHAMED",
       "status": "upcoming",
       "score_home": null,
       "score_away": null,
@@ -292,7 +386,7 @@
       "date": "2027-02-14T11:30",
       "home": "TINQUEUX 1",
       "away": "LYS LEZ LANNOY 1",
-      "venue": "GYMNASE DE LA CROIX CORDIER",
+      "venue": "GYMNASE DE LA CROIX CORDIER ABAZIOU MICHEL/JOLY FRANCK",
       "status": "upcoming",
       "score_home": null,
       "score_away": null,

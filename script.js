@@ -410,7 +410,49 @@ function appendByDay(list, items, makeCard) {
   });
 }
 
-function render(matches, container) {
+// ---------- Tableau : un classement par poule ----------
+const STANDINGS_COLUMNS = ["Équipes", "Points", "Gagnés", "Perdus", "Diff sets"];
+
+function standingsTable(rows) {
+  const table = el("table", "standings");
+  const headRow = el("tr");
+  STANDINGS_COLUMNS.forEach((label) => headRow.append(el("th", "", label)));
+  const thead = el("thead");
+  thead.append(headRow);
+  table.append(thead);
+
+  const body = el("tbody");
+  rows.forEach((r) => {
+    const tr = el("tr", isUs(r.team) ? "us-row" : "");
+    const diff = el("td", "num " + (r.diff > 0 ? "win" : r.diff < 0 ? "loss" : ""), (r.diff > 0 ? "+" : "") + r.diff);
+    tr.append(
+      el("td", "team-cell", r.team),
+      el("td", "num pts", r.points),
+      el("td", "num", r.won),
+      el("td", "num", r.lost),
+      diff
+    );
+    body.append(tr);
+  });
+  table.append(body);
+  return table;
+}
+
+function appendStandings(list, standings) {
+  const pools = Object.entries(standings || {});
+  if (!pools.length) {
+    list.append(el("p", "empty", "Aucun classement pour le moment."));
+    return;
+  }
+  pools.forEach(([label, rows]) => {
+    list.append(el("h3", "day-title", label));
+    const wrap = el("div", "table-wrap");
+    wrap.append(standingsTable(rows));
+    list.append(wrap);
+  });
+}
+
+function render(matches, container, standings) {
   renderWeek(matches, container); // la semaine s'affiche au-dessus des listes
 
   const upcoming = matches.filter((m) => m.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date));
@@ -430,13 +472,15 @@ function render(matches, container) {
     if (which === "upcoming") {
       if (!upcoming.length) list.append(el("p", "empty", "Aucun match à venir."));
       appendByDay(list, upcoming, (m) => upcomingCard(m, m === upcoming[0]));
+    } else if (which === "standings") {
+      appendStandings(list, standings);
     } else {
       if (!played.length) list.append(el("p", "empty", "Aucun match joué pour le moment."));
       appendByDay(list, played, resultCard);
     }
   }
 
-  [["upcoming", "À venir"], ["played", "Passés"], ["tab", "Tableau"]].forEach(([key, label]) => {
+  [["upcoming", "À venir"], ["played", "Passés"], ["standings", "Tableau"]].forEach(([key, label]) => {
     const b = el("button", "list-tab", label);
     b.type = "button";
     b.addEventListener("click", () => showList(key));
@@ -457,7 +501,7 @@ async function main() {
     const data = await res.json();
 
     updated.textContent = "Mis à jour le " + fmtUpdated.format(new Date(data.updated_at));
-    render(data.matches, content);
+    render(data.matches, content, data.standings);
   } catch (err) {
     updated.textContent = "";
     content.append(el("p", "error", "Impossible de charger les matchs (" + err.message + ")."));

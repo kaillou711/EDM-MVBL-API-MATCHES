@@ -335,3 +335,25 @@
   .sem-head .sem-btn { padding: 4px 10px; font-size: .8rem; white-space: nowrap; }
   .seg-btn { padding: 5px 9px; font-size: .72rem; letter-spacing: .02em; }
 }
+
+/* ---------- Onglet "Tableau" : classement de chaque poule ---------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings th, .standings td { padding: 9px 10px; text-align: center; white-space: nowrap; }
+.standings th { color: var(--muted); font-size: .8rem; font-weight: 700; border-bottom: 1px solid var(--line); }
+.standings td { border-bottom: 1px solid var(--line); }
+.standings tbody tr:last-child td { border-bottom: 0; }
+
+.standings th:first-child, .standings td:first-child { text-align: left; white-space: normal; }
+.standings .team-cell { font-weight: 600; }
+.standings .pts { font-weight: 700; }
+
+/* Ta ligne : liseré jaune à gauche + fond légèrement teinté */
+.standings .us-row td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.standings .us-row td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+@media (max-width: 640px) {
+  .standings th, .standings td { padding: 8px 6px; font-size: .85rem; }
+  .standings th { font-size: .7rem; }
+}
