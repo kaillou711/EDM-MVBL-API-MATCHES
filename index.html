@@ -6,21 +6,16 @@
   <title>Calendrier Lys lez Lannoy Volley</title>
   <link rel="stylesheet" href="style/style.css">
   <link rel="stylesheet" href="style/semaine.css">
-  <link rel="icon" type="image/jpeg" href="image/favicon.jpg">
+  <link rel="icon" type="image/png" href="image/favicon.jpg">
 </head>
 <body>
+  <header class="nav">
+    <img src="image/edm-logo.png" height="40px">
+    <span>ACCUEIL</span>
+  </header>
   <main>
-    <!-- En-tête : titre à gauche, icône du calendrier en haut à droite -->
-    <header class="top-bar">
-      <h1>Calendrier Lys lez Lannoy Volley</h1>
-      <a class="gc-open" href="calendrier.html" title="Calendrier de la saison" aria-label="Ouvrir le calendrier de la saison">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-      </a>
-    </header>
-    <p class="sub" id="updated">Chargement…</p>
-
-    <!-- Vide : script.js le remplit -->
     <div id="content"></div>
+    <p class="sub" id="updated">Chargement…</p>
   </main>
 
   <script src="script.js"></script>
