@@ -436,7 +436,7 @@ function render(matches, container) {
     }
   }
 
-  [["upcoming", "À venir"], ["played", "Passés"]].forEach(([key, label]) => {
+  [["upcoming", "À venir"], ["played", "Passés"], ["tab", "Tableau"]].forEach(([key, label]) => {
     const b = el("button", "list-tab", label);
     b.type = "button";
     b.addEventListener("click", () => showList(key));
