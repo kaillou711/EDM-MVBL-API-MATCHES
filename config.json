@@ -2,10 +2,19 @@
   "teams": [
     {
       "label": "Pré-Nationale M",
+      "short": "SGA",
       "codent": "LIFL",
       "poule": "PMB",
       "saison": "2026/2027",
       "club_keyword": "LANNOY"
+    },
+    {
+      "label": "Nationale 3 Féminine",
+      "short": "N3F",
+      "codent": "ABCCS",
+      "poule": "3FH",
+      "saison": "2026/2027",
+      "club_keyword": "MOUVEMENT VOLLEY"
     }
   ]
 }

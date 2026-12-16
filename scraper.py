@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Récupère les matchs d'une ou plusieurs poules sur le site de la FFvolley
-et les enregistre dans data/matches.json, avec le classement de chaque poule.
+et les enregistre dans data/matches.json, avec le classement officiel de chaque poule.
 
 Usage :
     python scraper.py                  # télécharge les pages en ligne
@@ -26,7 +26,8 @@ SEP = "§"  # marqueur qui remplace le ballon entre l'équipe à domicile et l'�
 
 # ---------- 1. TÉLÉCHARGER ----------
 def fetch_html(team):
-    params = {"saison": team["saison"], "codent": team["codent"], "poule": team["poule"]}
+    # calend=COMPLET : sans ce paramètre, les poules nationales n'affichent que les 2 dernières journées
+    params = {"saison": team["saison"], "codent": team["codent"], "poule": team["poule"], "calend": "COMPLET"}
     r = requests.get(BASE_URL, params=params, headers=HEADERS, timeout=30)
     r.raise_for_status()
     r.encoding = r.apparent_encoding  # évite les accents cassés
@@ -45,7 +46,7 @@ def html_to_text(html):
 
 
 # ---------- 3. EXTRAIRE LES MATCHS ----------
-def parse_matches(text, poule):
+def parse_matches(text, poule, known_teams=()):
     # Deux types de repères dans le texte : "Journée 02" et "PMB006 10/10/26 20:00"
     token = re.compile(
         r"(?P<journee>Journée\s+(?P<jn>\d+))"
@@ -69,7 +70,8 @@ def parse_matches(text, poule):
 
     # Chaque équipe joue au moins une fois à domicile : on s'en sert pour connaître les noms exacts.
     # Cela permet de séparer "équipe visiteuse" et "gymnase / score" qui sont collés dans le texte.
-    teams = sorted({m["home"] for m in raw}, key=len, reverse=True)
+    # On y ajoute les noms du classement officiel : utile si la page n'affiche qu'une partie des matchs.
+    teams = sorted({m["home"] for m in raw} | set(known_teams), key=len, reverse=True)
 
     matches = []
     for m in raw:
@@ -80,11 +82,16 @@ def parse_matches(text, poule):
         after = m["rest"][len(away):].strip()
 
         # Match joué : "3 0 25:15, 25:17, 25:21 075-053 ARBITRES"
-        played = re.match(r"(\d)\s+(\d)\s+((?:\d+:\d+,?\s*)+)", after)
+        # Forfait    : une lettre remplace le score de l'équipe forfait : "3 F 25:0, 25:0, 25:0 075-000"
+        played = re.match(r"([\dFP])\s+([\dFP])\s+((?:\d+:\d+,?\s*)+)", after)
+        forfeit = False
         if played:
             sets = [[int(a), int(b)] for a, b in re.findall(r"(\d+):(\d+)", played.group(3))]
-            score_home, score_away, venue, status = int(played.group(1)), int(played.group(2)), None, "played"
-        else:  # Match à venir : il ne reste que le gymnase (éventuellement vide)
+            forfeit = not (played.group(1).isdigit() and played.group(2).isdigit())
+            score_home = int(played.group(1)) if played.group(1).isdigit() else 0
+            score_away = int(played.group(2)) if played.group(2).isdigit() else 0
+            venue, status = None, "played"
+        else:  # Match à venir : il ne reste que le gymnase (éventuellement suivi des arbitres, voir strip_referees)
             sets, score_home, score_away, venue, status = [], None, None, after or None, "upcoming"
 
         matches.append({
@@ -93,8 +100,21 @@ def parse_matches(text, poule):
             "journee": m["journee"],
             "date": datetime.strptime(f"{m['date']} {m['time']}", "%d/%m/%y %H:%M").isoformat(timespec="minutes"),
             "home": m["home"], "away": away, "venue": venue, "status": status,
-            "score_home": score_home, "score_away": score_away, "sets": sets,
+            "score_home": score_home, "score_away": score_away, "sets": sets, "forfeit": forfeit,
         })
+    return strip_referees(matches)
+
+
+def strip_referees(matches):
+    """Sur un match à venir, la fédé écrit parfois le gymnase suivi des arbitres désignés :
+    "GYMNASE KENNEDY DE VERA ANTHONY/VIÉ ARNAUD". On ne veut pas afficher de noms de personnes.
+    On retrouve le vrai gymnase grâce aux autres matchs où il est écrit seul."""
+    known = {m["venue"] for m in matches if m["venue"] and "/" not in m["venue"]}
+    for m in matches:
+        v = m["venue"]
+        if v and "/" in v:
+            candidates = [k for k in known if v.startswith(k + " ")]
+            m["venue"] = max(candidates, key=len) if candidates else None  # rien plutôt que des noms d'arbitres
     return matches
 
 
@@ -136,9 +156,59 @@ def compute_standings(matches):
     for r in table.values():
         r["diff"] = r["sets_for"] - r["sets_against"]
         rows.append(r)
-    # Classement : points, puis victoires, puis différence de sets, puis ordre alphabétique
-    rows.sort(key=lambda r: (-r["points"], -r["won"], -r["diff"], r["team"]))
+    # Départage : points, puis victoires, puis quotient de sets (comme la colonne "Coeff.S" de la fédé)
+    rows.sort(key=lambda r: (-r["points"], -r["won"],
+                             -(r["sets_for"] / r["sets_against"] if r["sets_against"] else 999), r["team"]))
     return rows
+
+
+# Colonnes du classement officiel (titre affiché par la fédé -> nom dans notre fichier)
+OFFICIAL_COLUMNS = {"Points": "points", "Jou.": "played", "Gag.": "won", "Per.": "lost", "F.": "forfeits",
+                    "Set.P": "sets_for", "Set.C": "sets_against", "Coeff.S": "coeff_sets",
+                    "Pts.P": "points_for", "Pts.C": "points_against", "Coeff.P": "coeff_points"}
+
+
+def parse_official_standings(html):
+    """Lit le tableau de classement de la page (celui qui a les colonnes Points, Jou., Gag., Per...).
+    Les cases vides (0 victoire, 0 forfait...) sont lues comme 0. Renvoie [] si le tableau est introuvable."""
+    soup = BeautifulSoup(html, "html.parser")
+    for header in soup.find_all("tr"):
+        titles = [c.get_text(" ", strip=True) for c in header.find_all(["th", "td"], recursive=False)]
+        if "Points" not in titles or "Jou." not in titles:
+            continue
+        columns = {i: OFFICIAL_COLUMNS[t] for i, t in enumerate(titles) if t in OFFICIAL_COLUMNS}
+        rows = []
+        for tr in header.find_all_next("tr"):
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"], recursive=False)]
+            if len(cells) < 3 or not re.fullmatch(r"\d+\.?", cells[0]):
+                break  # fin du tableau
+            row = {"rank": int(cells[0].rstrip(".")), "team": cells[1]}
+            for i, key in columns.items():
+                raw = cells[i].replace(",", ".") if i < len(cells) else ""
+                if key.startswith("coeff"):
+                    row[key] = float(raw) if raw else 0.0
+                else:
+                    row[key] = int(raw) if raw.isdigit() else 0
+            row["diff"] = row.get("sets_for", 0) - row.get("sets_against", 0)
+            rows.append(row)
+        if rows:
+            return rows
+    return []
+
+
+def build_standings(official, matches, label):
+    """Classement officiel si on a réussi à le lire ; on le compare à notre calcul pour repérer un souci."""
+    computed = compute_standings(matches)
+    if not official:
+        print("  ! classement officiel introuvable sur la page : classement calculé à la place")
+        return computed
+    mine = {r["team"]: r for r in computed}
+    for r in official:
+        c = mine.get(r["team"])
+        if not c or (c["points"], c["won"], c["lost"]) != (r["points"], r["won"], r["lost"]):
+            print(f"  ! {label} : écart entre le classement officiel et le calcul pour {r['team']} "
+                  "(forfait, pénalité ou page modifiée ?) - le classement officiel est conservé")
+    return official
 
 
 # ---------- 6. ENREGISTRER (en gardant l'historique) ----------
@@ -161,12 +231,14 @@ def main():
         print(f"> {team['label']} ({team['codent']} / {team['poule']})")
         try:
             html = Path(args.file).read_text(encoding="utf-8") if args.file else fetch_html(team)
-            matches = parse_matches(html_to_text(html), team["poule"])
+            official = parse_official_standings(html)
+            matches = parse_matches(html_to_text(html), team["poule"], [r["team"] for r in official])
             if not matches:  # la fédé a sûrement changé sa page : on préfère échouer bruyamment
                 raise ValueError("aucun match trouvé")
-            standings[team["label"]] = compute_standings(matches)  # toute la poule, pas seulement le club
+            standings[team["label"]] = build_standings(official, matches, team["label"])  # toute la poule, pas seulement le club
             for m in keep_club(matches, team["club_keyword"]):
                 m["team"] = team["label"]
+                m["short"] = team.get("short", team["label"])  # code court affiché dans les pastilles (SGA, N3F...)
                 m["id"] = f"{team['codent']}-{m['id']}"  # unique même si deux ligues ont une poule du même nom
                 old = existing.get(m["id"])
                 if old and not m["venue"]:  # le gymnase disparaît après le match : on le garde

@@ -1,5 +1,5 @@
-// Mot présent dans le nom de ton club (identique à club_keyword dans config.json)
-const CLUB = "LANNOY";
+// Mots présents dans le nom de ton club : un par équipe (identiques aux club_keyword de config.json)
+const CLUBS = ["LANNOY", "MOUVEMENT VOLLEY"];
 const DATA_URL = "data/matches.json";
 
 const fmtDate = new Intl.DateTimeFormat("fr-FR", {
@@ -7,7 +7,7 @@ const fmtDate = new Intl.DateTimeFormat("fr-FR", {
 });
 const fmtUpdated = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
 
-const isUs = (name) => name.toUpperCase().includes(CLUB);
+const isUs = (name) => CLUBS.some((k) => name.toUpperCase().includes(k));
 
 // ---------- Outils ----------
 function el(tag, className, text) {
@@ -63,6 +63,7 @@ function resultCard(m) {
 // Code affiché dans la pastille, selon le "label" de l'équipe dans config.json
 const TEAM_CODES = {
   "Pré-Nationale M": "SGA",
+  "Nationale 3 Féminine": "N3F",
   // "M21": "M21F",
 };
 const fmtDM = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
