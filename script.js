@@ -203,7 +203,6 @@ function showWeek(wrap) {
   noteLink.href = "reglages.html";
   noteLink.textContent = "Choisis-en dans les réglages.";
   note.append(noteLink);
-  const hint = el("p", "sem-hint", "Glisse pour changer de semaine");
 
   function fill(fade) {
     const favs = getFavs();
@@ -315,7 +314,7 @@ function showWeek(wrap) {
   });
 
   fill(false);
-  wrap.replaceChildren(head, viewport, note, hint);
+  wrap.replaceChildren(head, viewport, note);
 }
 
 // Range les matchs par jour : { "2026-12-19": [match, match], ... }

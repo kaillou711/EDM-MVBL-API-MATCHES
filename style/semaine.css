@@ -225,6 +225,7 @@
 
 .seg {
   position: relative;
+  flex-shrink: 0;
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
@@ -272,7 +273,6 @@
 }
 .sem-viewport.dragging { cursor: grabbing; }
 
-.sem-hint { margin: 8px 0 0; text-align: center; color: var(--muted); font-size: .8rem; }
 .sem-note { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
 .sem-note[hidden] { display: none; }
 .sem-note a { color: var(--text); }
@@ -327,3 +327,11 @@
 
 .fav-status { min-height: 1.4em; margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
 .fav-status.error { color: var(--loss); }
+
+/* ---------- Téléphone : l'en-tête de la semaine reste sur une seule ligne, comme sur ordinateur ---------- */
+@media (max-width: 640px) {
+  .sem-head { flex-wrap: nowrap; gap: 6px; }
+  .sem-title { min-width: 0; font-size: 1rem; line-height: 1.15; }
+  .sem-head .sem-btn { padding: 4px 10px; font-size: .8rem; white-space: nowrap; }
+  .seg-btn { padding: 5px 9px; font-size: .72rem; letter-spacing: .02em; }
+}
