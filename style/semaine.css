@@ -61,8 +61,15 @@
   line-height: 1.5;
 }
 
+/* Téléphone : on garde les 7 colonnes, en plus compact */
 @media (max-width: 640px) {
-  .sem-grid { grid-template-columns: 1fr; }
-  .sem-day { min-height: 0; flex-direction: row; gap: 10px; padding: 8px; }
-  .sem-dayhead { flex-direction: column; align-items: center; gap: 0; min-width: 40px; }
+  .sem-grid { gap: 3px; }
+  .sem-day { min-height: 110px; padding: 6px 2px; gap: 6px; }
+  .sem-dayhead { font-size: .75rem; }
+  .sem-num { font-size: 1rem; }
+  .sem-none { display: none; }
+  .sem-match { padding: 4px 2px; border-left-width: 2px; }
+  .sem-top { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+  .sem-chip { font-size: .7rem; padding: 0 4px; }
+  .sem-time { font-size: .72rem; }
 }
